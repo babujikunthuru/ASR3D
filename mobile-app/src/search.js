@@ -9,11 +9,16 @@ export class Search {
   constructor(data, villages) {
     this.kinds = data.kinds; this.rows = data.list; this.villages = villages;
     this.vkeys = villages.map(v => loose(v[0])); this.size = new Map(villages.map(v => [v[2] + ',' + v[3], v[4]]));
-    this.keys = this.rows.map(r => ' ' + loose(r[0] + (r[7] ? ' ' + r[7] : '')));
+    this.keys = this.rows.map(r => ' ' + loose(r[0] + (r[7] ? ' ' + r[7] : ''))); this.own = this.rows.length;
+  }
+  // places an admin added, on top of the stored ones
+  setAdded(list) {
+    this.rows.length = this.keys.length = this.own;
+    for (const p of list) { const k = this.kinds.indexOf(p.kind); let v = 0, d = 1e9; this.villages.forEach((q, i) => { const m = metres(p.lat, p.lon, q[2], q[3]); if (m < d) { d = m; v = i; } }); this.rows.push([p.name, k < 0 ? this.kinds.indexOf('place') : k, p.lat, p.lon, p.phone || '', p.te || '', 1, '', v, p.id]); this.keys.push(' ' + loose(p.name)); }
   }
   item(i, from) {
     const r = this.rows[i], v = this.villages[r[8]];
-    return { i, name: r[0], kind: this.kinds[r[1]], lat: r[2], lon: r[3], phone: r[4], te: r[5], area: v && v[0] !== r[0] ? v[0] : '', dist: from ? metres(from.lat, from.lon, r[2], r[3]) : null, mine: r[6] === 1 };
+    return { i, name: r[0], kind: this.kinds[r[1]], lat: r[2], lon: r[3], phone: r[4], te: r[5], area: v && v[0] !== r[0] ? v[0] : '', dist: from ? metres(from.lat, from.lon, r[2], r[3]) : null, mine: r[6] === 1, ...(r[9] != null && { id: r[9] }) };
   }
   // from: where the person is; near places come first
   find(text, from, max = 25) {

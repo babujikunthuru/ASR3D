@@ -1,6 +1,6 @@
 // node build.mjs -> www/ (everything the app needs, ready for `cap sync`)
 import { build } from 'esbuild'; import fs from 'node:fs'; import path from 'node:path';
-const SERVER = process.env.SERVER_URL || JSON.parse(fs.readFileSync('server.json', 'utf8')).url || '', out = 'www', nm = 'node_modules/';
+const SERVER = process.env.SERVER_URL ?? (JSON.parse(fs.readFileSync('server.json', 'utf8')).url || ''), out = 'www', nm = 'node_modules/';
 if (process.argv.includes('--all') || !fs.existsSync(out + '/data/map')) {
   fs.rmSync(out, { recursive: true, force: true }); fs.cpSync('static', out, { recursive: true, filter: s => !s.endsWith('region.pmtiles') });
   const f = fs.readFileSync('static/region.pmtiles'), size = 1 << 20; fs.mkdirSync(out + '/data/map', { recursive: true }); // 1 MB pieces: phones cannot read parts of a file inside an app

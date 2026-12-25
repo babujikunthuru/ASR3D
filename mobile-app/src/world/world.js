@@ -103,6 +103,10 @@ export class World {
     if (r < 0) return this.cut.value.set(0, 0, 0, 0); const A = this.cells.get((cx - r) * N + cy + r), B = this.cells.get((cx + r) * N + cy - r); this.cut.value.set(A.x0 + 2, -(B.y0 + B.H) + 2, B.x0 + B.W - 2, -A.y0 - 2); this.cutBox = [cx - r, cy - r, cx + r, cy + r]; }
   clear(c) { for (const o of c.own || []) o.dispose(); for (const m of c.boards) { m.material.map.dispose(); m.material.dispose(); m.geometry.dispose(); } }
   free(m) { this.sc.remove(m); m.geometry.dispose(); m.material.map?.dispose(); m.material.dispose(); }
+  async setAdded(list) { // places an admin added: the pieces of ground where something changed are built again
+    const ks = await this.ask('added', { list }).catch(() => []), again = () => { for (const k of ks) { const c = this.cells.get(k); if (c && !c.empty) c.fine ? c.fine = false : this.drop(k); } if (this.sc) this.load(); }; again(); if (ks.some(k => this.asked.has(k))) setTimeout(again, 2000);
+  }
+  board(name, lat, lon) { const [x, y] = this.xy(lat, lon); let b = null, d = 60; for (const c of this.cells.values()) for (const s of c.signs || []) if (s.t === name) { const e = Math.hypot(c.x0 + s.x - x, c.y0 + s.y - y); if (e < d) { d = e; b = { x: c.x0 + s.x, y: c.y0 + s.y, n: s.n }; } } return b; } // where the name board of a place hangs
   drop(k) { const c = this.cells.get(k); if (!c) return; this.sc?.remove(c.g); this.clear(c); this.cells.delete(k); }
   cellAt(x, y) { return this.cells.get(this.keyAt(x, y)); }
   hgt(x, y, old = this.me.z ?? 0) { const c = this.cellAt(x, y); if (!c || c.empty) return old; const n = Math.sqrt(c.Z.length), G = n - 1, u = clamp((x - c.x0) / c.W * G, 0, G - .001), v = clamp((y - c.y0) / c.H * G, 0, G - .001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * n + i, p = c.Z[k], q = c.Z[k + n + 1]; return a >= b ? p + a * (c.Z[k + 1] - p) + b * (q - c.Z[k + 1]) : p + b * (c.Z[k + n] - p) + a * (q - c.Z[k + n]); }
@@ -125,12 +129,14 @@ export class World {
     if (!this.O) return; if (Math.hypot(...this.xy(f.lat, f.lon)) > 60e3) return; let [x, y] = this.xy(f.lat, f.lon); const m = this.me, v = (f.speed || 0) < .4 ? 0 : f.speed, wheels = this.mode !== 'walk'; let a = f.heading != null && v ? Math.PI / 2 - f.heading * Math.PI / 180 : this.live?.a ?? m.dir;
     const k = clamp(performance.now() - (this.live?.t ?? performance.now() - 1000), 500, 1500), onto = () => { const r = wheels && this.roadAt(x, y, Math.min(24, 10 + (f.acc || 10) * .5)); if (!r) return; let { tx, ty } = r, c = tx * Math.cos(a) + ty * Math.sin(a); if (c < 0) { tx = -tx; ty = -ty; c = -c; } if (c > .6 || !v) { const s = (x - r.x) * tx + (y - r.y) * ty, o = Math.min(2, r.w / 4); x = r.x + tx * s - ty * o; y = r.y + ty * s + tx * o; a = Math.atan2(ty, tx); } };
     onto(); for (let i = 0, d = v * k / 1000 / 3; i < 3 && v; i++) { x += Math.cos(a) * d; y += Math.sin(a) * d; onto(); } // aim for where the person will be when the next fix comes, so that the picture is not a second late
-    const far = Math.hypot(x - m.x, y - m.y); if (!v && this.live && far < Math.max(4, (f.acc || 8) * .6)) { x = m.x; y = m.y; } this.live = { x0: far > 150 ? x : m.x, y0: far > 150 ? y : m.y, a0: m.dir, x, y, a, v, t: performance.now(), k }; if (far > 150) { m.z = null; this.camOk = false; }
+    const far = Math.hypot(x - m.x, y - m.y); if (!v && this.live && far < Math.max(4, (f.acc || 8) * .6)) { x = m.x; y = m.y; }
+    if (this.wall(x, y) != null) { const r = this.roadAt(x, y, 30); if (r) { const s = (x - r.x) * r.ty - (y - r.y) * r.tx > 0 ? 1 : -1, o = wheels ? Math.min(2, r.w / 4) : r.w / 2 + .3; x = r.x + r.ty * s * o; y = r.y - r.tx * s * o; } } // GPS is a few metres off: stand at the road in front of the house, not inside it
+    this.live = { x0: far > 150 ? x : m.x, y0: far > 150 ? y : m.y, a0: m.dir, x, y, a, v, t: performance.now(), k }; if (far > 150) { m.z = null; this.camOk = false; }
   }
   glide() { const L = this.live, m = this.me, e = performance.now() - L.t, k = Math.min(1, e / L.k), over = Math.min(2, Math.max(0, e - L.k) / 1000), d0 = m.dir; m.x = lerp(L.x0, L.x, k) + Math.cos(L.a) * L.v * over; m.y = lerp(L.y0, L.y, k) + Math.sin(L.a) * L.v * over; m.dir = wrap(m.dir + wrap(L.a - m.dir) * .12); m.turn = wrap(m.dir - d0); m.v = L.v && over < 2 ? Math.max(.3, L.v) : lerp(m.v, 0, .1); }
   start(on) { this.play = on ? { go: false, back: false, turn: 0, sp: 2, free: 0, ph: 0 } : null; this.life = !!on; if (on) this.settle(); }
   settle() { const m = this.me; if (this.O && this.R && (this.wall(m.x, m.y) != null || !this.roadAt(m.x, m.y, this.mode === 'walk' ? 14 : 7))) this.toRoad(120); } // by hand one starts on the road, not inside a house
-  face(lat, lon) { const m = this.me, [x, y] = this.xy(lat, lon); if (Math.hypot(x - m.x, y - m.y) > 3) this.look.yaw = wrap(Math.atan2(y - m.y, x - m.x) - m.dir); }
+  face(lat, lon, n) { const m = this.me, [x, y] = this.xy(lat, lon); if (n) { const p = [m.x, m.y]; m.x = x + n[0] * 6; m.y = y + n[1] * 6; if (!this.toRoad(30)) [m.x, m.y] = p; } /* stand on the street in front of the name board */ if (Math.hypot(x - m.x, y - m.y) > 3) this.look.yaw = wrap(Math.atan2(y - m.y, x - m.x) - m.dir); }
 
   // ---------- moving by hand ----------
   drive(dt) {

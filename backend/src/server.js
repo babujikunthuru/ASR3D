@@ -7,15 +7,28 @@ import { trafficStore } from './traffic.js';
 
 // How long each kind of report stays on the map, in minutes. null = stays until people vote it away.
 export const KINDS = { bump: null, jam: 45, accident: 120, closed: 24 * 60, water: 12 * 60, animals: 60, roadwork: 7 * 24 * 60, damage: 30 * 24 * 60 };
+// What an admin can put on the map
+export const PLACE_KINDS = ['shop', 'food', 'lodge', 'fuel', 'hospital', 'pharmacy', 'bank', 'atm', 'school', 'temple', 'church', 'mosque', 'bus', 'rail', 'police', 'post', 'gov', 'nature', 'repair', 'fun', 'place', 'village'];
 const REGION = { w: 81.3, s: 17.0, e: 83.9, n: 18.9 };
 
-class Refuse extends Error { constructor(status, message) { super(message); this.status = status; } }
+class Refuse extends Error { constructor(status, message, more = {}) { super(message); this.status = status; this.more = more; } }
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 
 // The Gmail (or other email) address of a person
 export function cleanEmail(s) {
   s = typeof s === 'string' ? s.trim().toLowerCase() : '';
   return s.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? s : null;
+}
+
+const line = (s, max) => typeof s === 'string' ? s.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, c => c === '\u200c' || c === '\u200d' ? c : ' ').replace(/\s+/g, ' ').trim().slice(0, max) : ''; // (the two joiners are needed in Telugu)
+// A shop or other place typed by an admin
+export function cleanPlace(b) {
+  const name = line(b.name, 80), te = line(b.te, 80), phone = line(b.phone, 20), lat = Number(b.lat), lon = Number(b.lon);
+  if (name.length < 2) throw new Refuse(400, 'Enter the name.');
+  if (typeof b.kind !== 'string' || !PLACE_KINDS.includes(b.kind)) throw new Refuse(400, 'Choose what kind of place it is.');
+  if (phone && !/^\+?[\d ()-]{3,20}$/.test(phone)) throw new Refuse(400, 'Check the phone number.');
+  if (!(lat >= REGION.s && lat <= REGION.n && lon >= REGION.w && lon <= REGION.e)) throw new Refuse(400, 'This place is outside the map.');
+  return { name, kind: b.kind, te, phone, lat: +lat.toFixed(6), lon: +lon.toFixed(6) };
 }
 
 function limiter(max, ms) {
@@ -31,23 +44,27 @@ function limiter(max, ms) {
   };
 }
 
-export async function createApp({ db, tomtomKey = '', fetchTile = fetch }) {
+// adminEmails + adminCode: these people may add places for everybody. The email alone is not enough, because anyone can type it:
+// each phone must also give the secret code once. Without a code on the server nobody is an admin.
+export async function createApp({ db, tomtomKey = '', fetchTile = fetch, adminEmails = 'admin@example.com', adminCode = '' }) {
+  const admins = new Set(String(adminEmails).split(',').map(cleanEmail).filter(Boolean)), adminKey = String(adminCode).trim().length >= 6 ? sha('admin:' + String(adminCode).trim()) : null, wrongCodes = limiter(10, 60 * 60e3), wrongAll = limiter(100, 60 * 60e3);
   const traffic = trafficStore();
   const entries = limiter(300, 60 * 60e3) /* many phones share one address on mobile networks */, reportsBy = limiter(60, 60 * 60e3), tilesBy = limiter(3000, 60 * 60e3);
   const tiles = new Map();
 
-  async function session(userId, device) {
+  async function session(userId, device, admin = null) {
     const token = crypto.randomBytes(32).toString('base64url');
-    await db.addSession(sha(token), userId, device);
+    await db.addSession(sha(token), userId, device, admin);
     return token;
   }
   async function who(req) {
     const token = /^Bearer (.+)$/.exec(req.headers.authorization || '')?.[1];
     const u = token ? await db.userBySession(sha(token)) : null;
     if (!u) throw new Refuse(401, 'Please sign in again.');
-    return { ...u, token };
+    return { ...u, token, admin: !!adminKey && u.admin === adminKey && admins.has(u.email) }; // a changed code ends every old admin
   }
-  const pub = u => ({ email: u.email });
+  async function admin(req) { const u = await who(req); if (!u.admin) throw new Refuse(403, 'Only an admin can change places.', { admin: true }); return u; }
+  const pub = u => ({ email: u.email, ...(u.admin && { admin: true }) });
 
   const routes = {
     'GET /': () => ({ ok: true, service: 'Chinthapalli Maps backend' }),
@@ -62,8 +79,17 @@ export async function createApp({ db, tomtomKey = '', fetchTile = fetch }) {
       if (!/^[0-9a-f]{64}$/.test(device)) throw new Refuse(400, 'Bad phone id.');
       if (entries.full(ip)) throw new Refuse(429, 'Too many sign-ins from this network. Try again in an hour.');
       entries.hit(ip);
+      let key = null;
+      if (admins.has(email)) {
+        if (!adminKey) throw new Refuse(403, 'Admin is not set up yet. Add ADMIN_CODE (at least 6 characters) on the server.', { admin: true });
+        const code = typeof body.code === 'string' ? body.code.trim() : '';
+        if (!code) throw new Refuse(403, 'Enter the admin code.', { admin: true });
+        if (wrongCodes.full(ip) || wrongAll.full('all')) throw new Refuse(429, 'Too many wrong codes. Try again in an hour.', { admin: true });
+        if (!crypto.timingSafeEqual(Buffer.from(sha('admin:' + code)), Buffer.from(adminKey))) { wrongCodes.hit(ip); wrongAll.hit('all'); throw new Refuse(403, 'This code is not right.', { admin: true }); }
+        key = adminKey;
+      }
       const u = await db.enter(email);
-      return { token: await session(u._id, device), user: pub(u) };
+      return { token: await session(u._id, device, key), user: pub({ ...u, admin: !!key }) };
     },
     'POST /api/logout': async ({ req }) => { const u = await who(req); await db.endSession(sha(u.token)); return { ok: true }; },
     'GET /api/me': async ({ req }) => ({ user: pub(await who(req)) }),
@@ -95,6 +121,23 @@ export async function createApp({ db, tomtomKey = '', fetchTile = fetch }) {
       if (!Number.isSafeInteger(id) || typeof body.still !== 'boolean') throw new Refuse(400, 'Bad vote.');
       if (!await db.vote(id, u._id, body.still)) throw new Refuse(404, 'This report is already gone.');
       return { ok: true };
+    },
+
+    // Shops and other places added by an admin. Everybody gets them; the list is sent again only when something changed (v).
+    'GET /api/places': async ({ url }) => { const v = await db.placesVersion(); return url.searchParams.get('v') === String(v) ? { v, same: true } : { v, places: await db.listPlaces() }; },
+    'POST /api/places': async ({ req, body }) => {
+      await admin(req); const p = cleanPlace(body), key = String(body.key ?? '');
+      if (!/^[\w-]{8,40}$/.test(key)) throw new Refuse(400, 'Bad request.'); // the phone may send the same shop twice when the network drops: it is stored once
+      return { id: await db.addPlace(p, key) };
+    },
+    'POST /api/places/edit': async ({ req, body }) => {
+      await admin(req); const id = Number(body.id); if (!Number.isSafeInteger(id)) throw new Refuse(400, 'Bad request.');
+      if (!await db.editPlace(id, cleanPlace(body))) throw new Refuse(404, 'This place is already gone.');
+      return { ok: true };
+    },
+    'POST /api/places/remove': async ({ req, body }) => {
+      await admin(req); const id = Number(body.id); if (!Number.isSafeInteger(id)) throw new Refuse(400, 'Bad request.');
+      await db.removePlace(id); return { ok: true };
     },
 
     'POST /api/traffic': async ({ req, body }) => {
@@ -153,7 +196,7 @@ export async function createApp({ db, tomtomKey = '', fetchTile = fetch }) {
       if (!(e instanceof Refuse)) console.error(req.method, req.url.split('?')[0], e);
       if (res.headersSent) return res.destroy();
       res.writeHead(e instanceof Refuse ? e.status : 500, { ...head, 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: e instanceof Refuse ? e.message : 'Something went wrong on the server. Try again.' }));
+      res.end(JSON.stringify(e instanceof Refuse ? { error: e.message, ...e.more } : { error: 'Something went wrong on the server. Try again.' }));
     }
   });
 }
@@ -161,7 +204,7 @@ export async function createApp({ db, tomtomKey = '', fetchTile = fetch }) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const local = process.argv.includes('--local');
   const db = await openDb({ uri: process.env.MONGODB_URI, local });
-  const app = await createApp({ db, tomtomKey: process.env.TOMTOM_KEY });
+  const app = await createApp({ db, tomtomKey: process.env.TOMTOM_KEY, adminEmails: process.env.ADMIN_EMAILS || undefined, adminCode: process.env.ADMIN_CODE });
   const port = Number(process.env.PORT) || 8787;
   app.listen(port, () => console.log(`Chinthapalli Maps backend on port ${port}`));
   for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { app.close(() => db.close().then(() => process.exit(0))); app.closeAllConnections?.(); });

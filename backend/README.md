@@ -22,6 +22,14 @@ The whole project folder is one repository. Render reads `render.yaml` in its to
 **4. Phone app**
 Put that https address in `mobile-app/server.json` (`{ "url": "https://....onrender.com" }`), rebuild the app and install it over the old one. The app never asks for the address. People who signed in before are registered on the server by themselves, without signing in again.
 
+## The admin
+The admin adds shops and other places while standing there, and everyone's app shows them within about 20 seconds.
+1. Render > chinthapalli-maps > Environment > Add Environment Variable: `ADMIN_CODE`, with a secret code of at least 6 characters. Save.
+2. In the app, sign in with `admin@example.com` and enter the code once. To use other addresses, set `ADMIN_EMAILS` (separated by commas).
+3. Changing `ADMIN_CODE` signs every admin phone out. Do that if the code gets known.
+
+Without the code the email opens nothing, because anyone can type an email address.
+
 ## Good to know
 - A free Render server sleeps after 15 minutes without use and takes about a minute to wake. The map and directions do not depend on it.
 - Never share the MongoDB address. Anyone who has it can read the accounts.

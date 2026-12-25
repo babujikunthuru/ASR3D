@@ -54,3 +54,4 @@ body[data-view=roam] #speed{bottom:calc(var(--bot) + 84px)}body[data-view=roam].
 @media(orientation:landscape) and (max-height:520px){#pad{left:auto;width:420px}#how{left:12px;transform:none}#rides{right:auto;width:300px}#sim{left:calc(44vw + 100px);bottom:16px}}
 body.sim #report{display:none!important}
 body.sim #side{bottom:calc(var(--bot) + 178px)}
+body:not(.admin) .admin-only{display:none!important}#add{background:var(--blue);color:#fff}body[data-view=admin] #side{display:none}.spot{background:var(--soft);border-radius:14px;padding:12px 14px;margin:0 0 4px}.spot b{display:block}.spot span{color:var(--mute);font-size:15px}.spot.weak span{color:var(--red);font-weight:600}body.admin[data-view=home] #toast{right:80px}
