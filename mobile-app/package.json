@@ -1,0 +1,27 @@
+{
+  "name": "chinthapalli-maps",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/",
+    "sync": "node build.mjs && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@fontsource-variable/anek-telugu": "^5.3.1",
+    "@mapbox/vector-tile": "^3.0.0",
+    "maplibre-gl": "^6.23.1",
+    "pbf": "^5.2.1",
+    "pmtiles": "^4.5.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "esbuild": "^0.28.2",
+    "puppeteer-core": "^26.3.0"
+  }
+}

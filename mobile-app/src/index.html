@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,interactive-widget=resizes-content"><title>Chinthapalli Maps</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="maplibre-gl.css"><link rel="stylesheet" href="app.css"></head>
+<body data-view="start">
+<div id="map"></div>
+<div id="world" hidden><canvas id="c3" aria-label="3D view of the road"></canvas></div><div id="load3" role="status" hidden>Building the 3D view…</div>
+
+<section id="top" class="home-only">
+  <button id="openSearch" class="searchbar"><i data-i="search"></i><span>Where do you want to go?</span></button>
+  <button id="account" class="round" aria-label="Account and settings"><i data-i="user"></i></button>
+  <div id="chips"></div>
+</section>
+<div id="net" role="status" hidden></div>
+
+<div id="side">
+  <button id="north" class="round" aria-label="Turn map to north" hidden><i data-i="compass"></i></button>
+  <button id="tilt" class="round big3" aria-label="Open the 3D view">3D</button>
+  <button id="flip" class="round drive-only" aria-label="Change between 3D and map">Map</button>
+  <button id="cam" class="round d3-only" aria-label="Change camera"><i data-i="eye"></i></button>
+  <button id="voice" class="round drive-only" aria-label="Voice on or off"><i data-i="voice"></i></button>
+  <button id="report" class="round amber" aria-label="Report something on the road"><i data-i="warn"></i></button>
+  <button id="locate" class="round" aria-label="My location"><i data-i="locate"></i></button>
+</div>
+<div id="here" class="home-only" hidden><b id="hereSpeed">0</b><small>km/h</small><span id="hereName"></span></div>
+
+<section id="search" class="page" hidden>
+  <header><button class="round flat" data-back aria-label="Back"><i data-i="back"></i></button><input id="q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Village, shop, temple, hospital"></header>
+  <div id="results" class="list"></div>
+</section>
+
+<section id="card" class="sheet" hidden></section>
+<section id="plan" class="sheet" hidden>
+  <div class="ends"><button id="fromBtn"><small>From</small><span id="fromName">My location</span></button><button id="toBtn"><small>To</small><span id="toName"></span></button><button class="round flat" data-back aria-label="Close"><i data-i="x"></i></button></div>
+  <div id="modes" role="tablist"></div><div id="routes"></div>
+  <div class="row"><button id="go" class="main"><i data-i="straight"></i>Start</button><button id="preview" class="soft">See trip</button><button id="stepsBtn" class="soft">Steps</button></div>
+  <div id="steps" class="list" hidden></div>
+</section>
+
+<section id="drive" class="drive-only">
+  <div id="sign"><i id="signIcon"></i><div><b id="signDist"></b><span id="signText"></span></div><div id="then" hidden></div></div>
+  <div id="board" hidden><small></small><b></b><span></span></div>
+  <div id="ahead" hidden></div>
+</section>
+<section id="roam" class="roam-only">
+  <div id="rides" role="tablist"></div>
+  <div id="roamInfo"><b></b><span></span></div>
+  <div id="how" role="tablist"><button role="tab" data-h="live">Move with me</button><button role="tab" data-h="play">Play</button></div>
+  <div id="pad"><button data-p="left" aria-label="Turn left"><i data-i="turn_left"></i></button><button data-p="slow" aria-label="Slower">−</button><button data-p="go">Go</button><button data-p="fast" aria-label="Faster">+</button><button data-p="right" aria-label="Turn right"><i data-i="turn_right"></i></button></div>
+  <button id="roamX" class="round" aria-label="Back to the map"><i data-i="x"></i></button>
+</section>
+<div id="sim" hidden><span>Practice trip</span><button data-s="slow" aria-label="Slower">−</button><button data-s="fast" aria-label="Faster">+</button><button data-s="skip">Skip 1 km</button></div>
+<div id="speed" class="moving-only"><b>0</b><small>km/h</small></div>
+<button id="recentre" class="pill" hidden><i data-i="locate"></i>Follow me</button>
+<footer id="bar" class="drive-only"><div><b id="left"></b><span id="eta"></span></div><button id="end">End</button><p id="next"></p></footer>
+
+<section id="ask" class="sheet" hidden></section>
+<section id="auth" class="page" hidden></section>
+<section id="settings" class="page" hidden></section>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script></body></html>

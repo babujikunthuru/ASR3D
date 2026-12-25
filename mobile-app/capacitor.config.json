@@ -1,0 +1,7 @@
+{
+  "appId": "in.chinthapalli.maps",
+  "appName": "Chinthapalli Maps",
+  "webDir": "www",
+  "backgroundColor": "#0b3d2e",
+  "android": { "webContentsDebuggingEnabled": false }
+}

@@ -1,0 +1,11 @@
+// What differs from town to town. box: south, west, north, east edge of the 3D streets; centre: middle of the main road; exits: where main roads leave the map; around: places on the direction boards (e = exit number, km by road from the centre).
+export const TOWNS={
+ paderu:{id:'paderu',n:'Paderu',te:'పాడేరు',welcome:'పాడేరుకు స్వాగతం',centre:[-17,55],face:[-30,-150],home:{x:-70,y:-190,d:900,az:.62,po:.98},box:[18.0605,82.6405,18.1240,82.6995],
+  exits:[[654,2490],[3021,-2931],[-2932,-2535],[579,2534]],skip:'Munchingiputtu',shops:'paderu3d-shops',seen:'paderu3d-streets',
+  around:[{n:'Araku Valley',te:'అరకు లోయ',km:44,e:0},{n:'Hukumpeta',te:'హుకుంపేట',km:9,e:0},{n:'Visakhapatnam',te:'విశాఖపట్నం',km:95,e:1},{n:'Madugula',te:'మాడుగుల',km:41,e:1},{n:'Chintapalli',te:'చింతపల్లి',km:56,e:2},{n:'G. Madugula',te:'జి.మాడుగుల',km:24,e:2},{n:'Pedabayalu',te:'పెదబయలు',km:null,e:3},{n:'Munchingiputtu',te:'ముంచింగిపుట్టు',km:null,e:3}]},
+ // road distances: OSRM on OpenStreetMap roads, from the bus stand
+ chinthapalli:{id:'chinthapalli',n:'Chinthapalli',te:'చింతపల్లి',welcome:'చింతపల్లికి స్వాగతం',centre:[438,-459],face:[0,0],home:{x:180,y:-240,d:1000,az:.5,po:.95},box:[17.8464,82.3229,17.8991,82.3811],
+  exits:[[593,3180],[3110,-1420],[-3080,-1350]],skip:'Koyyuru',credit:' Building heights: Google Open Buildings 2.5D (CC BY 4.0). Some public places: PMGSY Rural Dataset 2020, Government of India (GODL).',
+  // OpenStreetMap road name: [name shown, near which point its label sits]
+  roads:{'Chinatapalli Road':['Chintapalli Main Road (SH70)',[90,-190]],'Narsipatnam - Chintapalli - Sileru Road':['NH516E (Narsipatnam - Chintapalli - Sileru Road)',[20,-790]],'Chintapalli - Kotturu Road':['Chintapalli - Kotturu Road',[300,1150]],'APSRTC Chintapalli Bus Station Inner Road':['APSRTC Bus Station Road',[430,-480]]},shops:'chinthapalli3d-shops',seen:'chinthapalli3d-streets',
+  around:[{n:'G. Madugula',te:'జి.మాడుగుల',km:32,e:0},{n:'Paderu',te:'పాడేరు',km:57,e:0},{n:'Lambasingi',te:'లంబసింగి',km:21,e:1},{n:'Narsipatnam',te:'నర్సీపట్నం',km:49,e:1},{n:'Visakhapatnam',te:'విశాఖపట్నం',km:134,e:1},{n:'G.K. Veedhi',te:'గూడెం కొత్తవీధి',km:20,e:2},{n:'Sileru',te:'సీలేరు',km:70,e:2},{n:'Koyyuru',te:'కొయ్యూరు',km:38,e:2}]}};

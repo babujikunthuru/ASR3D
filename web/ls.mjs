@@ -1,0 +1,2 @@
+import {pathToFileURL} from 'url';const {M}=await import(pathToFileURL(process.argv[2]).href);const c={},l={};for(const r of M.roads){c[r.r]=(c[r.r]||0)+1;let d=0;for(let i=2;i<r.p.length;i+=2)d+=Math.hypot(r.p[i]-r.p[i-2],r.p[i+1]-r.p[i-1]);l[r.r]=Math.round((l[r.r]||0)+d)}
+console.log('roads',c,'metres',l,'rw',M.rw,Object.keys(M).join(),M.X0,M.Y0);for(const s of M.shops)console.log(s.n,'|',s.k,'|',s.sign?'w'+s.sign.w.toFixed(1)+' lv'+s.sign.lv+' cl'+s.sign.clear.toFixed(0)+' b'+s.sign.b:'NOSIGN',s.c.map(v=>v|0).join(','),s.host)

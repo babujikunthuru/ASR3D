@@ -1,0 +1,20 @@
+{
+  "name": "chinthapalli-maps-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js --local",
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "mongodb": "^8.0.0"
+  },
+  "devDependencies": {
+    "mongodb-memory-server-core": "^12.1.0"
+  }
+}

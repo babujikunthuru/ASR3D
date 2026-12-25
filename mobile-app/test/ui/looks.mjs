@@ -1,0 +1,4 @@
+import { open, sleep } from './lib.mjs'; const t = await open({ backend: false }), P = { rail: [17.6900, 82.9990, 15.6, 45, 'day'], ghat: [17.7830, 82.5110, 15, 55, 'day'], region: [17.86, 82.60, 9, 0, 'day'], night: [17.8690, 82.3535, 16.2, 60, 'night'] };
+const p = await t.page({ entered: true }); await p.waitForFunction(() => window.__app?.S.map && window.__app.S.me, { timeout: 20000 });
+for (const [n, [la, lo, z, pitch, theme]] of Object.entries(P)) { if (theme === 'night') { await p.click('#account'); await p.click('[data-v=night]'); await sleep(300); await t.shot(p, 'look-settings'); await p.click('#settings [data-back]'); } await p.evaluate((la, lo, z, pitch) => { window.__app.S.follow = false; window.__app.map.jumpTo({ center: [lo, la], zoom: z, pitch }); }, la, lo, z, pitch); await sleep(1200); await t.idle(p); await sleep(900); await t.shot(p, 'look-' + n); }
+console.log('errors', t.errors); await t.close();

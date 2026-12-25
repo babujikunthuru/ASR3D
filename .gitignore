@@ -1,0 +1,37 @@
+# Private: never upload
+mobile-app/keys/
+*.keystore
+*.jks
+keystore.properties
+.env
+.env.*
+
+# Installed or built again on each computer
+node_modules/
+__pycache__/
+/mobile-app/tools/
+/mobile-app/www/
+/mobile-app/old/
+/mobile-app/android/build/
+/mobile-app/android/app/build/
+/mobile-app/android/.gradle/
+local.properties
+*.apk
+*.aab
+
+# Data: maps, places, pictures, models
+/data/
+/mobile-app/static/
+/mobile-app/data-build/raw/
+/mobile-app/data-build/full/
+/web/src/data*.js
+/renders/
+/Paderu backup*/
+/*.html
+/*.png
+*.osm
+*.xlsx
+*.blend
+*.blend1
+*.npz
+*.pmtiles

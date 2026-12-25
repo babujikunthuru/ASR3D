@@ -1,0 +1,16 @@
+# Render reads this file: New > Blueprint > choose the repository.
+services:
+  - type: web
+    name: chinthapalli-maps
+    rootDir: backend
+    runtime: node
+    plan: free
+    region: singapore          # nearest Render region to Andhra Pradesh
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGODB_URI       # paste the MongoDB Atlas address when Render asks
+        sync: false

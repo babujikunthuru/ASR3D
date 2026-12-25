@@ -1,0 +1,2 @@
+// prints "lat lon" once a second along a route:  node test/ui/points.mjs <metres per second> <from m> <to m>
+import { go } from '../lib.js'; const [v, a, b] = process.argv.slice(2).map(Number), r = go('chintapalli', 'lambasingi', 'bike'); let i = 0; for (let at = a; at <= b; at += v) { while (r.cum[i + 1] < at) i++; const f = (at - r.cum[i]) / (r.cum[i + 1] - r.cum[i]); console.log((r.pts[i][0] + (r.pts[i + 1][0] - r.pts[i][0]) * f).toFixed(6), (r.pts[i][1] + (r.pts[i + 1][1] - r.pts[i][1]) * f).toFixed(6)); }

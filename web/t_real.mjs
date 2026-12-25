@@ -1,0 +1,2 @@
+import {open,w} from './t_lib.mjs';const o=process.argv[2],{b,g,errs,info}=await open({width:1536,height:730,deviceScaleFactor:1.25});
+await g.click('#stw');await g.click('#go');await w(7000);const i=await info();console.log('REAL SCREEN fps',(1000/i.ms).toFixed(0),'sharpness',i.dpr.toFixed(2),'shadows',i.quality>0);await g.screenshot({path:o+'/r_walk.png'});console.log('err',errs);await b.close();

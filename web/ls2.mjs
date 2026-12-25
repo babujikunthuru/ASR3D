@@ -1,0 +1,3 @@
+import {pathToFileURL} from 'url';const {M}=await import(pathToFileURL(process.argv[2]).href);const XE=M.X0+(M.nx-1)*M.g,YE=M.Y0+(M.ny-1)*M.g;console.log('extent',M.X0|0,M.Y0|0,XE|0,YE|0);
+const c={};for(const r of M.roads){c[r.r]=(c[r.r]||0)+1;for(const i of [0,r.p.length-2]){const x=r.p[i],y=r.p[i+1];if(x<M.X0+40||x>XE-40||y<M.Y0+40||y>YE-40)console.log('exit r',r.r,r.n,x|0,y|0,(M.lat0+y/M.ky).toFixed(4),(M.lon0+x/M.kx).toFixed(4))}}
+console.log(c,'villages',M.villages.length,M.villages.map(v=>v.n+' '+(v.c[0]|0)+','+(v.c[1]|0)).join(' | '),'\nmissing',M.missing.join(', '));for(const s of M.shops)if(!s.sign)console.log('nosign',s.n,s.k,s.c.map(v=>v|0).join())
